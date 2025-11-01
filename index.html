@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kółko i Krzyżyk</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 20px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 10px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 2.5em;
+      background: #334155;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cell:hover {
+      background: #475569;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #2563eb;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kółko i Krzyżyk</h1>
+  <div class="board" id="board"></div>
+  <p id="status"></p>
+  <button onclick="resetGame()">Restart</button>
+
+  <script>
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+    let cells = Array(9).fill(null);
+    let xIsNext = true;
+    let winner = null;
+
+    function createBoard() {
+      board.innerHTML = '';
+      cells.forEach((value, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = value || '';
+        cell.onclick = () => handleClick(i);
+        board.appendChild(cell);
+      });
+      updateStatus();
+    }
+
+    function handleClick(i) {
+      if (cells[i] || winner) return;
+      cells[i] = xIsNext ? 'X' : 'O';
+      winner = calculateWinner();
+      xIsNext = !xIsNext;
+      createBoard();
+    }
+
+    function calculateWinner() {
+      const lines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      for (const [a, b, c] of lines) {
+        if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+          return cells[a];
+        }
+      }
+      return null;
+    }
+
+    function updateStatus() {
+      if (winner) {
+        statusText.textContent = `🎉 Zwycięzca: ${winner}`;
+      } else if (!cells.includes(null)) {
+        statusText.textContent = '🤝 Remis!';
+      } else {
+        statusText.textContent = `Ruch: ${xIsNext ? 'X' : 'O'}`;
+      }
+    }
+
+    function resetGame() {
+      cells = Array(9).fill(null);
+      xIsNext = true;
+      winner = null;
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
